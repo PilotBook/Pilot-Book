@@ -53,7 +53,7 @@ renderRecent();renderFlights()
 }
 function showPage(p){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('crumb').textContent=({dashboard:'Dashboard',flights:'My Flights',newflight:'New Flight',analytics:'Analytics',profile:'My Profile',aircraft:'Aircraft',regulatory:'Regulatory Profile'})[p];window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-const SUPABASE_URL='https://fyfvyqhdteetejrlvufn.supabase.co';
+const SUPABASE_URL='https://fyfvyqhdteetejrlyufn.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_EsWebFByDwgFpbYk4KXAoQ_Vbm2ttOC';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null;
