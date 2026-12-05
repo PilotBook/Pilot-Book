@@ -112,3 +112,9 @@ test('offline flight update retry recognizes a write already committed by the se
  assert.match(app,/flightAlreadyApplied=item\.operation==='update'/);
  assert.match(app,/if\(flightAlreadyApplied\)\{if\(item\.record\.signoff_status==='signed'\)await syncSignoff/);
 });
+
+test('retry comparison loads complete server profile and flight rows',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/async function getServerFlight\(id\)\{const \{data,error\}=await sb\.from\('flights'\)\.select\('\*'\)/);
+ assert.match(app,/async function getServerProfile\(\)\{const \{data,error\}=await sb\.from\('pilot_profiles'\)\.select\('\*'\)/);
+});
