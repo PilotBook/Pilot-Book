@@ -91,7 +91,7 @@ alter table public.pilot_profiles
 create unique index if not exists pilot_profiles_user_id_unique on public.pilot_profiles(user_id);
 alter table public.pilot_profiles enable row level security;
 grant select, insert, update, delete on public.pilot_profiles to authenticated;
-do $ begin
+do $$ begin
   if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_select_own') then
     create policy pilot_profiles_select_own on public.pilot_profiles for select using (auth.uid() = user_id);
   end if;
@@ -104,7 +104,7 @@ do $ begin
   if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_delete_own') then
     create policy pilot_profiles_delete_own on public.pilot_profiles for delete using (auth.uid() = user_id);
   end if;
-end $;
+end $$;
 
 create table if not exists public.flight_audit (
   id uuid primary key default gen_random_uuid(),
