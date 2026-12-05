@@ -11,6 +11,7 @@ A private digital flight logbook PWA for pilots. The app supports FAA, EASA, UK 
 - `i18n.js` — EN / PT / ES language selection and UI translations.
 - `sw.js` — versioned staging shell cache and network-first same-origin static resources. Supabase API responses are cross-origin and are never cached.
 - `supabase/migrations/` — additive SQL authored for review. **No migration is run against production by this branch.**
+- `202612050002_pilot_access_codes.sql` — configurable trial entitlement and single-use Lifetime access-code backend.
 
 The existing flight fields remain readable through the legacy `extra_data` mapping. Regulatory additions are stored in dedicated columns plus `regulatory_data` JSON, while original flight and aircraft snapshots remain unchanged. The aircraft table remains independent: changing an aircraft record never rewrites historical flight registrations.
 
@@ -18,9 +19,18 @@ The existing flight fields remain readable through the legacy `extra_data` mappi
 
 1. Configure the Supabase project URL and publishable client key for the target environment. Only a publishable key belongs in browser code; never commit a service-role key.
 2. In a disposable local or staging Supabase project, inspect the existing `public.flights` schema and policies.
-3. Review and apply `supabase/migrations/202612050001_global_logbook_offline.sql` to that non-production project only. This migration adds columns and tables, enables row-level security, adds an owner guard to flights, and records flight edit audit events. It does not update or delete existing flight or aircraft rows.
-4. Verify the migration in staging, including all policy behavior, before separately considering any production migration. Production execution requires explicit approval.
-5. The pre-existing `public.aircraft` table and its own-user policies are used unchanged.
+3. Review and apply `supabase/migrations/202612050001_global_logbook_offline.sql` to that non-production project only. It adds columns and supporting tables. The `pilot_profiles` section is additive and preserves existing rows; it does not drop or recreate the table.
+4. Review and apply `supabase/migrations/202612050002_pilot_access_codes.sql` to the same staging project. It creates private entitlement, access-code and administrator tables plus guarded RPC functions. The default trial is 30 days and is configurable in `pilot_access_settings` before first use.
+5. Verify the migrations in staging, including all policy behavior and cross-account isolation, before separately considering any production migration. Production execution requires explicit approval.
+6. The pre-existing `public.aircraft` table and its own-user policies are used unchanged.
+
+## Trial and Lifetime access
+
+- A pilot receives one trial entitlement the first time the authenticated app calls `pilot_book_ensure_access()`. The default duration is 30 days; administrators can change `pilot_access_settings.trial_days` in staging before issuing trials.
+- Lifetime codes are generated only by an authenticated user listed in `pilot_book_admins`. `pilot_book_generate_lifetime_codes(50, 'Pilot Book launch')` returns each plaintext code once; only SHA-256 hashes are stored. Save the returned list securely because the plaintext cannot be recovered later.
+- A pilot redeems a code while signed in through `pilot_book_redeem_lifetime_code(code)`. The database locks the code row and marks it redeemed atomically, preventing concurrent or repeat redemption.
+- To bootstrap the first staging administrator, register that account, then run the commented `INSERT ... SELECT` statement in the migration after replacing the email placeholder. Never expose an admin/service-role secret in browser code.
+- The database foundation is in place on the staging branch. The frontend entitlement gate, redemption screen and admin UI must be integrated and tested before any pilot is invited. No codes have been generated and no migration has been applied to the connected production project.
 
 The migration creates `pilot_profiles`, `flight_audit`, and `flight_signoffs`; profile and sign-off tables have own-user policies. The flight owner guard is restrictive (`auth.uid() = user_id`), so it intersects the existing permissive policies instead of widening them.
 
