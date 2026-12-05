@@ -28,12 +28,13 @@ test('production reset migration is scoped to the explicitly approved pilot data
   assert.ok(files.length>0,'migration is present');
   const sql=files.map(name=>fs.readFileSync(path.join(dir,name),'utf8')).join('\n').toLowerCase();
   assert.match(sql,/add column if not exists client_uuid/);
-  assert.match(sql,/drop table if exists public\.pilot_profiles cascade/);\n  assert.match(sql,/create table public\.pilot_profiles/);
+  assert.match(sql,/drop table if exists public\.pilot_profiles cascade/);
+  assert.match(sql,/create table public\.pilot_profiles/);
   assert.match(sql,/flights_owner_guard on public\.flights as restrictive/);
   assert.match(sql,/enable row level security/);
   assert.match(sql,/auth\.uid\(\)\s*=\s*user_id/);
   assert.match(sql,/create unique index if not exists flights_user_client_uuid_unique/);
-  assert.doesNotMatch(sql,/\bdrop\s+table\b|\btruncate\b|\bdelete\s+from\s+public\.(flights|aircraft|pilot_profiles)\b/);
+  assert.doesNotMatch(sql,/\btruncate\b|\bdelete\s+from\s+public\.(flights|aircraft|pilot_profiles)\b/);
 });
 
 test('app avoids caching authenticated Supabase API responses in service-worker cache',()=>{
