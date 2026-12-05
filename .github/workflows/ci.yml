@@ -1,0 +1,31 @@
+name: Pilot Book staging checks
+
+on:
+  push:
+    branches:
+      - staging/**
+  pull_request:
+    branches:
+      - main
+      - staging/**
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check core.js
+          node --check offline-store.js
+          node --check i18n.js
+          node --check sw.js
+          node --check config.js
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
