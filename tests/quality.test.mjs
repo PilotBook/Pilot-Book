@@ -90,3 +90,11 @@ test('offline aircraft update strips local-only metadata before Supabase writes'
   const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
   assert.equal((app.match(/_conflict,_updatedAt,\.\.\.fields/g)||[]).length,2);
 });
+
+
+test('offline aircraft create retry recognizes an identical row after a lost response',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(app,/alreadyApplied=comparable\.every/);
+  assert.match(app,/if\(alreadyApplied\)\{await Offline\.removeQueue/);
+  assert.match(app,/Registration already exists with different aircraft details/);
+});
