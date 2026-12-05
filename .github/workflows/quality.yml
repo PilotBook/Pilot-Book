@@ -15,5 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install build dependencies
+        run: npm install --no-save --no-package-lock @supabase/supabase-js@2 esbuild
+      - name: Build same-origin Supabase SDK
+        run: npx esbuild vendor/supabase-entry.js --bundle --minify --format=iife --outfile=vendor/supabase.js
       - run: node --test tests/*.test.mjs
       - run: node --check app.js && node --check core.js && node --check offline-store.js && node --check i18n.js && node --check sw.js

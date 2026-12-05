@@ -1,0 +1,47 @@
+name: Build self-hosted Supabase SDK diagnostic
+
+on:
+  push:
+    branches: [fix/self-host-supabase-sdk]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'vendor/**'
+      - '.github/workflows/build-self-hosted-supabase.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build-only dependencies
+        run: npm install --no-save @supabase/supabase-js@2 esbuild
+      - name: Build same-origin Supabase bundle
+        run: npx esbuild vendor/supabase-entry.js --bundle --minify --format=iife --outfile=vendor/supabase.js
+      - name: Verify the application no longer requests the CDN
+        run: |
+          ! grep -R "cdn.jsdelivr.net/npm/@supabase/supabase-js" index.html app.js
+          test -s vendor/supabase.js
+      - name: Upload diagnostic web bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-book-self-hosted-sdk-diagnostic
+          path: |
+            index.html
+            app.js
+            core.js
+            offline-store.js
+            i18n.js
+            sw.js
+            manifest.webmanifest
+            vendor/supabase.js
+            icons/
+          retention-days: 7

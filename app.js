@@ -17,7 +17,7 @@ function authorityLabel(key){return Core.authorityProfile(key).name}
 function setSyncState(text,state=''){const el=$('syncState');if(el){el.textContent=text;el.className='sync-pill '+state}}
 function online(){return navigator.onLine!==false}
 function localDate(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
-async function ensureSupabaseClient(){if(sb)return sb;if(!online())return null;if(!sdkLoading)sdkLoading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.onload=()=>{try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);resolve(sb)}catch(error){reject(error)}};script.onerror=()=>reject(new Error('Supabase client library could not be loaded'));document.head.appendChild(script)}).catch(error=>{sdkLoading=null;throw error});return sdkLoading}
+async function ensureSupabaseClient(){if(sb)return sb;if(!online())return null;if(!window.supabase?.createClient)throw new Error('Locally hosted Supabase SDK is unavailable. Reload the page or contact support.');if(!sdkLoading)sdkLoading=Promise.resolve().then(()=>{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);return sb}).catch(error=>{sdkLoading=null;throw error});return sdkLoading}
 function networkError(error){return !online()||error?.name==='TypeError'||/fetch|network|offline|timeout|load failed/i.test(error?.message||'')}
 function visibleFlights(){return flights.filter(f=>f.recordKind!=='fstd')}
 
