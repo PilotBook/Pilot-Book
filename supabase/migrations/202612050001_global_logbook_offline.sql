@@ -1,5 +1,5 @@
--- Additive, safe-to-reapply schema for global regulatory logbook support.
--- Authoring only: this migration is not run against production by this change.
+-- Production reset candidate: existing pilot test data is explicitly approved for removal.
+-- Recreate the legacy pilot_profiles table in the current canonical schema.
 begin;
 
 alter table public.flights
@@ -57,7 +57,10 @@ drop trigger if exists pilot_book_aircraft_updated_at on public.aircraft;
 create trigger pilot_book_aircraft_updated_at before update on public.aircraft
 for each row execute function public.pilot_book_touch_aircraft_updated_at();
 
-create table if not exists public.pilot_profiles (
+-- This drop is intentional: the legacy production profile table is being reset
+-- with the user's explicit approval to remove all existing production test data.
+drop table if exists public.pilot_profiles cascade;
+create table public.pilot_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   legal_name text not null default '',
   address text not null default '',
@@ -75,22 +78,11 @@ create table if not exists public.pilot_profiles (
 );
 alter table public.pilot_profiles enable row level security;
 grant select, insert, update, delete on public.pilot_profiles to authenticated;
-do $$ begin
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_select_own') then
-    create policy pilot_profiles_select_own on public.pilot_profiles for select using (auth.uid() = user_id);
-  end if;
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_insert_own') then
-    create policy pilot_profiles_insert_own on public.pilot_profiles for insert with check (auth.uid() = user_id);
-  end if;
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_update_own') then
-    create policy pilot_profiles_update_own on public.pilot_profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-  end if;
-  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_delete_own') then
-    create policy pilot_profiles_delete_own on public.pilot_profiles for delete using (auth.uid() = user_id);
-  end if;
-end $$;
+create policy pilot_profiles_select_own on public.pilot_profiles for select using (auth.uid() = user_id);
+create policy pilot_profiles_insert_own on public.pilot_profiles for insert with check (auth.uid() = user_id);
+create policy pilot_profiles_update_own on public.pilot_profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy pilot_profiles_delete_own on public.pilot_profiles for delete using (auth.uid() = user_id);
 
--- Audit rows intentionally have no FK to flights so deletes remain auditable.
 create table if not exists public.flight_audit (
   id uuid primary key default gen_random_uuid(),
   flight_id uuid not null,
