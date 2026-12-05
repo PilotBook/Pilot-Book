@@ -25,8 +25,8 @@ if (url !== EXPECTED_URL) {
 if (!serviceKey) {
   throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY. Set it locally; never commit or share it.');
 }
-if (sharedTestPassword && sharedTestPassword.length < 8) {
-  throw new Error('PILOTBOOK_TEST_PASSWORD must contain at least 8 characters.');
+if (sharedTestPassword && sharedTestPassword.length < 12) {
+  throw new Error('PILOTBOOK_TEST_PASSWORD must contain at least 12 characters for staging tests.');
 }
 
 const pilots = [
@@ -56,29 +56,48 @@ async function request(method, path, body, prefer) {
   return data;
 }
 
-const listing = await request('GET', '/auth/v1/admin/users?page=1&per_page=100');
-const existingUsers = listing.users || [];
+async function findUserByEmail(email) {
+  // Supabase Admin list-users is paginated; inspect successive pages so existing
+  // test accounts are updated rather than accidentally created again.
+  for (let page = 1; page <= 20; page += 1) {
+    const listing = await request('GET', `/auth/v1/admin/users?page=${page}&per_page=100`);
+    const users = listing.users || [];
+    const match = users.find(user => (user.email || '').toLowerCase() === email);
+    if (match) return match;
+    if (users.length < 100) return null;
+  }
+  throw new Error('Could not locate test account in the first 2,000 Auth users. Refusing to create a possible duplicate.');
+}
 
 for (const pilot of pilots) {
   const password = sharedTestPassword || randomBytes(24).toString('base64url');
-  const existing = existingUsers.find(user => (user.email || '').toLowerCase() === pilot.email);
+  let existing = await findUserByEmail(pilot.email);
   let userId;
 
   if (existing?.id) {
     await request('PUT', `/auth/v1/admin/users/${existing.id}`, { password });
     userId = existing.id;
   } else {
-    const created = await request('POST', '/auth/v1/admin/users', {
-      email: pilot.email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        pilot_book_test_account: true,
-        primary_authority: pilot.authority,
-      },
-    });
-    userId = created.id || created.user?.id;
-    if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
+    try {
+      const created = await request('POST', '/auth/v1/admin/users', {
+        email: pilot.email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          pilot_book_test_account: true,
+          primary_authority: pilot.authority,
+        },
+      });
+      userId = created.id || created.user?.id;
+      if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
+    } catch (error) {
+      // Handle a concurrent/previous creation: re-fetch and reset instead.
+      if (!String(error.message).includes('(422)')) throw error;
+      existing = await findUserByEmail(pilot.email);
+      if (!existing?.id) throw error;
+      await request('PUT', `/auth/v1/admin/users/${existing.id}`, { password });
+      userId = existing.id;
+    }
   }
 
   console.log(`\n${existing ? 'Reset' : 'Created'} ${pilot.authority} staging account`);
