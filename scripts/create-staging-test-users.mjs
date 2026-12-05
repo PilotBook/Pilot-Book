@@ -5,8 +5,10 @@
  * Required environment:
  *   SUPABASE_URL=https://osotssamisglowbcwfaj.supabase.co
  *   SUPABASE_SERVICE_ROLE_KEY=<staging service_role/secret key>
+ *   PILOTBOOK_TEST_PASSWORD=<optional shared temporary password>
  *
- * This script resets BOTH test passwords on every run and prints them once.
+ * If PILOTBOOK_TEST_PASSWORD is omitted, secure random passwords are generated.
+ * If supplied, the same temporary password is set for BOTH test accounts.
  * Never commit the service-role key or paste it into ChatGPT.
  * Run locally: node scripts/create-staging-test-users.mjs
  */
@@ -15,12 +17,16 @@ import { randomBytes } from 'node:crypto';
 const EXPECTED_URL = 'https://osotssamisglowbcwfaj.supabase.co';
 const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const sharedTestPassword = process.env.PILOTBOOK_TEST_PASSWORD || '';
 
 if (url !== EXPECTED_URL) {
   throw new Error(`Refusing to run: SUPABASE_URL must be exactly ${EXPECTED_URL}`);
 }
 if (!serviceKey) {
   throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY. Set it locally; never commit or share it.');
+}
+if (sharedTestPassword && sharedTestPassword.length < 8) {
+  throw new Error('PILOTBOOK_TEST_PASSWORD must contain at least 8 characters.');
 }
 
 const pilots = [
@@ -54,7 +60,7 @@ const listing = await request('GET', '/auth/v1/admin/users?page=1&per_page=100')
 const existingUsers = listing.users || [];
 
 for (const pilot of pilots) {
-  const password = randomBytes(24).toString('base64url');
+  const password = sharedTestPassword || randomBytes(24).toString('base64url');
   const existing = existingUsers.find(user => (user.email || '').toLowerCase() === pilot.email);
   let userId;
 
