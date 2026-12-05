@@ -101,3 +101,14 @@ test('offline aircraft update retry recognizes a write already committed by the 
  assert.match(app,/alreadyApplied=item\.operation==='aircraft_update'&&comparable\.every/);
  assert.match(app,/if\(alreadyApplied\)\{await Offline\.removeQueue/);
 });
+
+test('offline profile retry recognizes a profile already committed by the server',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/profileAlreadyApplied=Boolean\(currentProfile\)/);
+ assert.match(app,/if\(profileAlreadyApplied\)\{profileUpdatedAt=currentProfile\.updated_at/);
+});
+test('offline flight update retry recognizes a write already committed by the server',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/flightAlreadyApplied=item\.operation==='update'/);
+ assert.match(app,/if\(flightAlreadyApplied\)\{if\(item\.record\.signoff_status==='signed'\)await syncSignoff/);
+});
