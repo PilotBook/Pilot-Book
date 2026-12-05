@@ -1,0 +1,41 @@
+name: Deploy Pilot Book production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pilot-book-production-pages
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run automated tests
+        run: node --test tests/*.test.mjs
+      - name: Check JavaScript syntax
+        run: node --check app.js && node --check core.js && node --check offline-store.js && node --check i18n.js && node --check sw.js
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload production app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Publish production HTTPS app
+        id: deployment
+        uses: actions/deploy-pages@v4

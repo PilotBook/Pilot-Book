@@ -1,0 +1,19 @@
+name: Quality checks
+on:
+  push:
+    branches: [main, 'feature/**', 'staging/mobile-preview']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.mjs
+      - run: node --check app.js && node --check core.js && node --check offline-store.js && node --check i18n.js && node --check sw.js
