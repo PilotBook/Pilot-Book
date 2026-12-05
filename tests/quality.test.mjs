@@ -69,10 +69,11 @@ test('offline mutations are private, idempotent and compare server versions befo
   assert.match(app,/operation==='aircraft_delete'/);
 });
 
-test('offline account restore rejects malformed identities and locally added aircraft sync by owner',()=>{
+test('cached offline identity is restored only when the browser is offline and aircraft sync uses the active owner',()=>{
   const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(app,/async function loadOfflineIdentity\(\)\{if\(online\(\)\)return false;/);
   assert.match(app,/localStorage\.getItem\('pilotbook_active_user_id'\)/);
   assert.match(app,/localStorage\.removeItem\('pilotbook_active_user_id'\)/);
   assert.match(app,/aircraft_create/);
   assert.match(app,/insert\(\{\.\.\.fields,user_id:currentUser\.id\}\)/);
-});
+});;
