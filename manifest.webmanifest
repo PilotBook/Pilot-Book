@@ -1,7 +1,7 @@
 {
   "name": "Pilot Book \u2014 Universal Digital Pilot Logbook",
   "short_name": "Pilot Book",
-  "description": "Personal digital flight logbook \u2014 free beta.",
+  "description": "Private, offline-ready digital pilot logbook with global regulatory profiles.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
