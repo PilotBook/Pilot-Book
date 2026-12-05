@@ -1,0 +1,26 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Native build outputs
+ios/App/Pods/
+ios/App/build/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# Signing material - never commit certificates or private keys
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+*.pem
+*.p8
+*.cer
+*.provisionprofile
+
+# IDE
+.DS_Store
+.idea/
+.vscode/
