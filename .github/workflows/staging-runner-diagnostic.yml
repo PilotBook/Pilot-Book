@@ -1,0 +1,21 @@
+name: Staging runner diagnostic
+
+on:
+  push:
+    branches:
+      - staging/mobile-preview
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm hosted runner
+        run: echo "GitHub-hosted runner is available"
+      - name: Checkout staging
+        uses: actions/checkout@v4
+      - name: Confirm staging files
+        run: test -f index.html && test -f app.js && echo "Staging files found"
