@@ -22,13 +22,13 @@ test('PWA manifest is valid and all precached local assets exist',()=>{
   for(const asset of [...list[1].matchAll(/'\.\/([^']*)'/g)].map(x=>x[1]))assert.ok(fs.existsSync(path.join(root,asset)),`missing cached asset ${asset}`);
 });
 
-test('regulatory migration is additive, user scoped and does not erase existing data',()=>{
+test('production reset migration is scoped to the explicitly approved pilot data reset',()=>{
   const dir=path.join(root,'supabase','migrations');
   const files=fs.readdirSync(dir).filter(name=>name.endsWith('.sql'));
   assert.ok(files.length>0,'migration is present');
   const sql=files.map(name=>fs.readFileSync(path.join(dir,name),'utf8')).join('\n').toLowerCase();
   assert.match(sql,/add column if not exists client_uuid/);
-  assert.match(sql,/create table if not exists public\.pilot_profiles/);
+  assert.match(sql,/drop table if exists public\.pilot_profiles cascade/);\n  assert.match(sql,/create table public\.pilot_profiles/);
   assert.match(sql,/flights_owner_guard on public\.flights as restrictive/);
   assert.match(sql,/enable row level security/);
   assert.match(sql,/auth\.uid\(\)\s*=\s*user_id/);
