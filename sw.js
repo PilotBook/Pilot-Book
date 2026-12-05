@@ -1,5 +1,5 @@
-const CACHE='pilot-book-free-beta-v5';
-const CACHE_PREFIX='pilot-book-free-beta-';
+const CACHE='pilot-book-staging-v1';
+const CACHE_PREFIX='pilot-book-staging-';
 const ASSETS=['./','./index.html','./app.js','./core.js','./offline-store.js','./i18n.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('message',event=>{if(event.data==='SKIP_WAITING')self.skipWaiting()});
