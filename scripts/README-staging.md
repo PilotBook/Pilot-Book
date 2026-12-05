@@ -28,4 +28,4 @@ The script creates:
 - `pilot.faa.test@pilotbook.dev` — FAA profile
 - `pilot.easa.test@pilotbook.dev` — EASA profile
 
-Save both generated passwords securely. You can run the script again to reset both passwords if needed; the previous passwords will stop working.
+Save the passwords securely. If PILOTBOOK_TEST_PASSWORD was set, both accounts receive that same temporary password. Running the script again resets both passwords.
