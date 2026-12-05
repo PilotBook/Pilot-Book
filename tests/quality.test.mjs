@@ -84,3 +84,9 @@ test('flight conflict review badge is an actionable control, not a dead label',(
   assert.match(app,/if\(review\)\{resolveConflicts\(\);return\}/);
   assert.match(app,/syncRetry.*resolveConflicts/);
 });
+
+
+test('offline aircraft update strips local-only metadata before Supabase writes',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.equal((app.match(/_conflict,_updatedAt,\.\.\.fields/g)||[]).length,2);
+});
