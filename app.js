@@ -180,4 +180,20 @@ async function openOfflineCopy(){if(online()){toast('You are online. Sign in nor
 async function handleOnline(){setSyncState('Online · reconnecting');try{await ensureSupabaseClient();if(!sb){setSyncState('Online · Supabase SDK unavailable','error');return}const active=await initializeAuth();if(!active){if(currentUser?.offlineOnly)setSyncState('Online · sign in to sync','offline');else setSyncState('Sign in to sync');return}await syncPendingMutations();await Promise.all([loadCloudFlights(),loadAircraft()])}catch(error){setSyncState('Sync unavailable · retry','error');toast('Could not reconnect: '+error.message)}}
 function init(){bindEvents();$('date').value=localDate();$('departureLocalDate').value=$('date').value;$('arrivalLocalDate').value=$('date').value;fillRoleOptions('PIC');setSyncState(online()?'Connecting':'Offline','offline');if(!online()){loadOfflineIdentity().catch(error=>toast('Could not open offline records: '+error.message));return}initializeAuth().then(active=>{if(!active){clearSessionView();$('authMsg').textContent='Sign in to access your flight records.'}}).catch(async error=>{setSyncState('Authentication unavailable','error');const shown=online()?false:await loadOfflineIdentity();if(!shown){clearSessionView();toast('Could not check the current sign-in session: '+error.message)}})}
 init();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',async()=>{try{const hadController=Boolean(navigator.serviceWorker.controller),registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await registration.update();const activate=worker=>worker?.postMessage('SKIP_WAITING');if(registration.waiting)activate(registration.waiting);registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)activate(registration.waiting)})});let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}})}catch(error){console.warn('Service worker update check failed:',error)}});
+// Register the service worker without forcing a reload or activating updates mid-session.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(registration => {
+        registration.addEventListener('updatefound', () => {
+          const worker = registration.installing;
+          if (worker) worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              console.info('Pilot Book update ready; it will apply after the current session is closed.');
+            }
+          });
+        });
+      })
+      .catch(error => console.warn('Service worker registration failed:', error));
+  }, { once: true });
+}
