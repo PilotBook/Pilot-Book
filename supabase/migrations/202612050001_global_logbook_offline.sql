@@ -1,5 +1,4 @@
--- Production reset candidate: existing pilot test data is explicitly approved for removal.
--- Recreate the legacy pilot_profiles table in the current canonical schema.
+-- Staging-safe additive migration. Existing pilot and flight records must be preserved.
 begin;
 
 alter table public.flights
@@ -57,11 +56,9 @@ drop trigger if exists pilot_book_aircraft_updated_at on public.aircraft;
 create trigger pilot_book_aircraft_updated_at before update on public.aircraft
 for each row execute function public.pilot_book_touch_aircraft_updated_at();
 
--- This drop is intentional: the legacy production profile table is being reset
--- with the user's explicit approval to remove all existing production test data.
-drop table if exists public.pilot_profiles cascade;
-create table public.pilot_profiles (
-  user_id uuid primary key references auth.users(id) on delete cascade,
+-- Preserve any legacy profile table and rows. Add the current app columns in place.
+create table if not exists public.pilot_profiles (
+  user_id uuid references auth.users(id) on delete cascade,
   legal_name text not null default '',
   address text not null default '',
   licence_number text not null default '',
@@ -76,12 +73,38 @@ create table public.pilot_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.pilot_profiles
+  add column if not exists user_id uuid references auth.users(id) on delete cascade,
+  add column if not exists legal_name text not null default '',
+  add column if not exists address text not null default '',
+  add column if not exists licence_number text not null default '',
+  add column if not exists issuing_authority text not null default '',
+  add column if not exists country text not null default '',
+  add column if not exists additional_identifiers jsonb not null default '{}'::jsonb,
+  add column if not exists primary_authority text not null default 'FAA',
+  add column if not exists ruleset_reference text not null default '14 CFR Part 61 / §61.51',
+  add column if not exists ruleset_version text not null default '2026.1',
+  add column if not exists regulatory_preferences jsonb not null default '{}'::jsonb,
+  add column if not exists starting_totals jsonb not null default '{}'::jsonb,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+create unique index if not exists pilot_profiles_user_id_unique on public.pilot_profiles(user_id);
 alter table public.pilot_profiles enable row level security;
 grant select, insert, update, delete on public.pilot_profiles to authenticated;
-create policy pilot_profiles_select_own on public.pilot_profiles for select using (auth.uid() = user_id);
-create policy pilot_profiles_insert_own on public.pilot_profiles for insert with check (auth.uid() = user_id);
-create policy pilot_profiles_update_own on public.pilot_profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy pilot_profiles_delete_own on public.pilot_profiles for delete using (auth.uid() = user_id);
+do $ begin
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_select_own') then
+    create policy pilot_profiles_select_own on public.pilot_profiles for select using (auth.uid() = user_id);
+  end if;
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_insert_own') then
+    create policy pilot_profiles_insert_own on public.pilot_profiles for insert with check (auth.uid() = user_id);
+  end if;
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_update_own') then
+    create policy pilot_profiles_update_own on public.pilot_profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  end if;
+  if not exists(select 1 from pg_policies where schemaname='public' and tablename='pilot_profiles' and policyname='pilot_profiles_delete_own') then
+    create policy pilot_profiles_delete_own on public.pilot_profiles for delete using (auth.uid() = user_id);
+  end if;
+end $;
 
 create table if not exists public.flight_audit (
   id uuid primary key default gen_random_uuid(),
