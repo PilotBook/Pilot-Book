@@ -1,0 +1,36 @@
+name: Build native iOS and Android shells
+
+on:
+  push:
+    branches: [feature/shared-account-launch-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare native web assets
+        run: npm run build:native-web
+      - name: Generate iOS project
+        run: npx cap add ios
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Synchronize native projects
+        run: npx cap sync
+      - name: Upload native project scaffold
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-book-ios-android-scaffold
+          path: |
+            ios/
+            android/
+          retention-days: 14
