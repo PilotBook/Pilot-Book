@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1728">
-<meta name="description" content="Pilot Book — private, cloud-synchronised digital pilot logbook.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="description" content="Pilot Book — universal digital flight logbook for pilots. Manage flight records, aircraft, experience and reports in one secure workspace.">
+<meta name="application-name" content="Pilot Book">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pilot Book">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pilot Book — Universal Digital Flight Logbook">
+<meta property="og:description" content="Your flight. Your history. A universal digital flight logbook for pilots.">
+<meta property="og:url" content="https://mypilotbook.org/">
+<link rel="canonical" href="https://mypilotbook.org/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>Pilot Book — Universal Digital Pilot Logbook</title>
+<script src="/install.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./core.js"></script>
 <script src="./offline-store.js"></script>
@@ -44,7 +55,7 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
  <div><div class="navlabel">Workspace</div><nav class="nav">
  <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button><button data-page="flights">☷ &nbsp; My Flights</button><button data-page="newflight">＋ &nbsp; New Flight</button><button data-page="analytics">◫ &nbsp; Analytics</button></nav></div>
  <div><div class="navlabel">Pilot management</div><nav class="nav"><button data-page="profile">♙ &nbsp; My Profile</button><button data-page="aircraft">✈ &nbsp; Aircraft</button><button data-page="regulatory">◎ &nbsp; Regulatory Profile</button></nav></div>
- <div class="sidefoot">UNIVERSAL DIGITAL LOGBOOK<br>PRIVATE CLOUD BETA</div>
+ <div class="sidefoot">UNIVERSAL DIGITAL LOGBOOK<br>FREE WEB EDITION</div>
 </aside>
 <main><header class="top"><div><span class="muted">Workspace / </span><b id="crumb">Dashboard</b></div><div class="topright"><span class="sync-pill" id="syncState" role="status" aria-live="polite">Connecting</span><button class="btn secondary" id="syncRetry" type="button">Sync</button><button class="btn secondary" id="printReport" type="button">Print report</button><label class="help" for="languageSelect">Language</label><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="pt">PT</option><option value="es">ES</option></select><small id="emailLabel">Pilot account</small><button class="btn secondary" id="signOut">Sign out</button></div></header>
 <div class="content">
@@ -128,7 +139,7 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
 <div class="field" style="grid-column:1/-1"><label for="aircraftNotes">Notes</label><textarea id="aircraftNotes"></textarea></div></div><div class="formactions"><button type="button" class="btn secondary hidden" id="cancelAircraftEdit">Cancel edit</button><button class="btn" id="saveAircraft">Save aircraft</button></div></form></div>
 <div class="card" style="margin-top:15px"><div class="cardhead"><h3>Your aircraft</h3><span class="foot" id="aircraftCount">0 aircraft</span></div><div class="tablewrap"><table><thead><tr><th>Aircraft</th><th>Registration</th><th>Category</th><th>Engine</th><th>Serial no.</th><th>Year</th><th>Flights</th><th>Time</th><th>Actions</th></tr></thead><tbody id="aircraftRows"></tbody></table></div></div></section>
 <section id="regulatory" class="section"><div class="head"><div><div class="eyebrow">Compliance settings</div><h1>Regulatory Profile</h1><div class="sub">Choose the ruleset relevant to your pilot licence.</div></div></div><div class="notice">These preferences help organise your logbook. They do not certify the app or guarantee acceptance by an aviation authority.</div><div class="card" style="max-width:600px"><div class="field"><label for="regAuthority">Primary authority</label><select id="regAuthority"><option value="FAA">FAA · United States</option><option value="EASA">EASA · European Union</option><option value="UK_CAA">UK CAA · United Kingdom</option><option value="TRANSPORT_CANADA">Transport Canada</option><option value="ANAC_BRAZIL">ANAC · Brazil</option><option value="ICAO_OTHER">ICAO / Other national authority</option></select></div><div class="field"><label for="regRules">Ruleset reference</label><input id="regRules" value="14 CFR Part 61 / §61.51"></div><div class="field"><label for="regContext">Operating context</label><select id="regContext"><option>Private / General Aviation</option><option>Commercial operations</option><option>Flight instruction</option><option>Other</option></select></div><button class="btn" id="saveReg">Save preferences</button></div><div class="card" style="margin-top:14px"><h3>Custom role / credit options</h3><div class="field"><label for="customFunctions">Additional role options, comma separated</label><input id="customFunctions" placeholder="Authority-specific credit types"></div><small class="help">Ruleset version: <span id="regVersion">2026.1</span></small></div></section>
-<div class="footer">PILOT BOOK · UNIVERSAL DIGITAL PILOT LOGBOOK · PRIVATE CLOUD BETA<br>Not an authority-approved electronic logbook. Check entries before regulatory use.</div>
+<div class="footer">PILOT BOOK · UNIVERSAL DIGITAL PILOT LOGBOOK · FREE WEB EDITION<br>Not an authority-approved electronic logbook. Check entries before regulatory use.</div>
 </div><nav class="mobile-nav" aria-label="Main navigation"><button class="active" data-page="dashboard">▦<br>Home</button><button data-page="flights">☷<br>Flights</button><button data-page="newflight">＋<br>New flight</button><button data-page="analytics">◫<br>Analytics</button><button data-page="profile">♙<br>Profile</button><button data-page="aircraft">✈<br>Aircraft</button><button data-page="regulatory">◎<br>Rules</button></nav></main></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="./app.js"></script>
