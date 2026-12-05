@@ -13,6 +13,8 @@ create table if not exists public.pilot_access_settings (
 );
 insert into public.pilot_access_settings(singleton,trial_days)
 values (true,30) on conflict (singleton) do nothing;
+alter table public.pilot_access_settings enable row level security;
+revoke all on public.pilot_access_settings from anon, authenticated;
 
 create table if not exists public.pilot_entitlements (
   user_id uuid primary key references auth.users(id) on delete cascade,
