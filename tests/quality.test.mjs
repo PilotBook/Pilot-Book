@@ -76,3 +76,11 @@ test('offline account restore rejects malformed identities and locally added air
   assert.match(app,/aircraft_create/);
   assert.match(app,/insert\(\{\.\.\.fields,user_id:currentUser\.id\}\)/);
 });
+
+
+test('flight conflict review badge is an actionable control, not a dead label',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(app,/data-conflict-review/);
+  assert.match(app,/if\(review\)\{resolveConflicts\(\);return\}/);
+  assert.match(app,/syncRetry.*resolveConflicts/);
+});
