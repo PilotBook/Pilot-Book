@@ -77,3 +77,21 @@ test('cached offline identity is restored only when the browser is offline and a
   assert.match(app,/aircraft_create/);
   assert.match(app,/insert\(\{\.\.\.fields,user_id:currentUser\.id\}\)/);
 });;
+
+
+test('offline aircraft update strips local-only metadata before Supabase writes',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.equal((app.match(/_conflict,_updatedAt,\.\.\.fields/g)||[]).length,2);
+});
+test('offline aircraft create retry recognizes an identical row after a lost response',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/alreadyApplied=comparable\.every/);
+ assert.match(app,/if\(alreadyApplied\)\{await Offline\.removeQueue/);
+ assert.match(app,/Registration already exists with different aircraft details/);
+});
+
+test('flight conflict review badge is an actionable control',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/data-conflict-review/);
+ assert.match(app,/if\(review\)\{resolveConflicts\(\);return\}/);
+});
