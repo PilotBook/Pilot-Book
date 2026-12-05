@@ -9,7 +9,8 @@ A private digital flight logbook PWA for pilots. The app supports FAA, EASA, UK 
 - `core.js` — testable time, timezone, authority profile, backup, merge and conflict helpers.
 - `offline-store.js` — IndexedDB cache and mutation queue partitioned by authenticated user ID. Flight mutations never use localStorage.
 - `i18n.js` — EN / PT / ES language selection and UI translations.
-- `sw.js` — versioned staging shell cache and network-first same-origin static resources. Supabase API responses are cross-origin and are never cached.
+- `sw.js` — versioned web shell cache and network-first same-origin static resources. Supabase API responses are cross-origin and are never cached.
+- `install.js` — browser installation prompt and iOS Add to Home Screen guidance.
 - `supabase/migrations/` — additive SQL authored for review. **No migration is run against production by this branch.**
 
 The existing flight fields remain readable through the legacy `extra_data` mapping. Regulatory additions are stored in dedicated columns plus `regulatory_data` JSON, while original flight and aircraft snapshots remain unchanged. The aircraft table remains independent: changing an aircraft record never rewrites historical flight registrations.
@@ -38,7 +39,7 @@ Calculated totals come from saved records. Imported starting totals remain a sep
 - After a successful load, flights and aircraft are cached in IndexedDB under the account user ID. Queued create, update and delete operations carry stable idempotency keys and are replayed in order. Offline profile and flight updates recognise writes already committed by the server after a lost response.
 - Flight creates use `(user_id, client_uuid)` upsert idempotency. Updates and deletes compare the latest `updated_at` to the version the pilot edited. A newer server revision becomes an explicit conflict and is not overwritten automatically.
 - The Sync control offers a deliberate choice: keep the server record or replace the rechecked server revision with the queued copy. If the device is shared, sign out; cached rows remain partitioned by account and are not cleared so they can sync on the next sign-in. Offline IndexedDB data is not encrypted at rest; anyone with access to the same browser profile or device may be able to inspect it. Do not use offline mode on shared or unmanaged devices.
-- Only same-origin app assets are cached by the service worker. It never caches authenticated Supabase responses. Cache upgrades remove only older `pilot-book-free-beta-*` Cache Storage entries; IndexedDB records and authentication storage remain untouched.
+- Only same-origin app assets are cached by the service worker. It never caches authenticated Supabase responses. Cache upgrades remove only older `pilot-book-web-*` Cache Storage entries; IndexedDB records and authentication storage remain untouched.
 
 Offline use is subject to browser storage quotas, private-browsing behavior, account session expiry and device availability. An offline-created entry is local until the Sync state confirms upload. Export backups regularly, especially before changing devices or clearing browser data.
 
@@ -78,3 +79,14 @@ GitHub Actions runs those tests and JavaScript syntax checks on feature pushes a
 Pilot addresses, licence identifiers, training details and flight records are personal data. Keep the repository public source free of actual pilot records. Supabase RLS remains the access boundary; client-side user filters are an additional safeguard, not a replacement. Review policies in a staging project, check cross-account isolation with two test users, rotate any leaked keys, and avoid screenshots containing personal records.
 
 A typed instructor name and timestamp in this app is an audit entry, not a cryptographic signature, identity verification or authority-approved countersignature. No product certification, legal compliance or acceptance by FAA, EASA or another authority is represented.
+
+## Official domain and free web edition
+
+- Canonical web address: https://mypilotbook.org/
+- The web edition remains free. Installing the PWA on a device does not turn it into a paid native store app.
+- The manifest and canonical metadata use the official domain. The install helper displays the browser's native install prompt where available and explains iOS Safari's Add to Home Screen flow.
+- The app's offline cache contains only same-origin application assets. Authenticated Supabase API responses are not cached.
+
+## iOS and Android native apps
+
+The intended iOS and Android store editions are paid downloads, separately from the free web edition. Native store packaging and publishing are not yet complete. See [MOBILE_RELEASE_PLAN.md](MOBILE_RELEASE_PLAN.md) for the Capacitor path, device test matrix, required legal/store metadata, and owner approvals. Do not describe the PWA install flow as an App Store or Google Play release.

@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1728">
-<meta name="description" content="Pilot Book — private, cloud-synchronised digital pilot logbook.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="description" content="Pilot Book — universal digital flight logbook for pilots. Manage flight records, aircraft, experience and reports in one secure workspace.">
+<meta name="application-name" content="Pilot Book">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pilot Book">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pilot Book — Universal Digital Flight Logbook">
+<meta property="og:description" content="Your flight. Your history. A universal digital flight logbook for pilots.">
+<meta property="og:url" content="https://mypilotbook.org/">
+<link rel="canonical" href="https://mypilotbook.org/">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>Pilot Book — Universal Digital Pilot Logbook</title>
+<script src="/install.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./core.js"></script>
 <script src="./offline-store.js"></script>
@@ -26,6 +37,31 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
 @media(max-width:850px){.top{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:10px 12px}.topright{gap:5px;max-width:100%;flex-wrap:wrap}.topright .btn{padding:7px 9px}.topright small,.topright .help{display:none}.topright select{min-height:44px}.content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.mobile-nav{padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 @media(max-width:540px){.top{align-items:flex-start}.topright{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.topright>*{min-width:0}.topright .sync-pill{grid-column:span 2;justify-content:center;white-space:nowrap}.topright #emailLabel{display:none}.topright button,.topright select{width:100%;font-size:11px;padding-left:4px;padding-right:4px}.content{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.reg-grid{grid-template-columns:1fr}.mobile-nav button{font-size:clamp(7px,2.3vw,9px);overflow-wrap:anywhere}.mobile-nav button:focus-visible{outline-offset:-2px}.toolbar{gap:7px}.tablewrap{max-width:calc(100vw - 42px)}}
 @media print{body{background:#fff;font-size:10pt}.auth,.sidebar,.top,.mobile-nav,.toast,.head .btn,.formactions,.toolbar,.aircraft-actions,.btn{display:none!important}.app{display:block;min-height:0}.content{max-width:none;padding:0}.section{display:block!important;break-inside:avoid}.section .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}.notice{border:0;background:#fff}.tablewrap{overflow:visible}table{white-space:normal}th,td{font-size:8pt}.footer{margin-top:8mm}}
+
+/* iOS/mobile stability: keep the app shell inside the visual viewport */
+html{width:100%;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:0;min-height:100%;overflow-x:hidden;overscroll-behavior-x:none}
+.app,main,.content,.section,.page{min-width:0;max-width:100%}
+@supports(min-height:100svh){.app{min-height:100svh}}
+@supports(min-height:100dvh){.app{min-height:100dvh}}
+@media(max-width:850px){
+  .app{width:100%;grid-template-columns:minmax(0,1fr)}
+  main{width:100%;min-width:0;overflow-x:clip}
+  .top{width:100%;min-width:0}
+  .content{width:100%;min-width:0}
+  .card,.grid,.formgrid,.reg-grid{min-width:0}
+  .tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mobile-nav{width:100%;max-width:100%;box-sizing:border-box;touch-action:pan-x}
+}
+@media(max-width:540px){
+  .top{gap:7px}
+  .topright{min-width:0}
+  .topright>*{max-width:100%}
+  .content{overflow-x:clip}
+  .head,.head>div{min-width:0}
+  .field input,.field select,.field textarea,.search{max-width:100%;min-width:0}
+}
+
 </style>
 </head>
 <body>
@@ -44,7 +80,7 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
  <div><div class="navlabel">Workspace</div><nav class="nav">
  <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button><button data-page="flights">☷ &nbsp; My Flights</button><button data-page="newflight">＋ &nbsp; New Flight</button><button data-page="analytics">◫ &nbsp; Analytics</button></nav></div>
  <div><div class="navlabel">Pilot management</div><nav class="nav"><button data-page="profile">♙ &nbsp; My Profile</button><button data-page="aircraft">✈ &nbsp; Aircraft</button><button data-page="regulatory">◎ &nbsp; Regulatory Profile</button></nav></div>
- <div class="sidefoot">UNIVERSAL DIGITAL LOGBOOK<br>PRIVATE CLOUD BETA</div>
+ <div class="sidefoot">UNIVERSAL DIGITAL LOGBOOK<br>FREE WEB EDITION</div>
 </aside>
 <main><header class="top"><div><span class="muted">Workspace / </span><b id="crumb">Dashboard</b></div><div class="topright"><span class="sync-pill" id="syncState" role="status" aria-live="polite">Connecting</span><button class="btn secondary" id="syncRetry" type="button">Sync</button><button class="btn secondary" id="printReport" type="button">Print report</button><label class="help" for="languageSelect">Language</label><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="pt">PT</option><option value="es">ES</option></select><small id="emailLabel">Pilot account</small><button class="btn secondary" id="signOut">Sign out</button></div></header>
 <div class="content">
@@ -128,7 +164,7 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
 <div class="field" style="grid-column:1/-1"><label for="aircraftNotes">Notes</label><textarea id="aircraftNotes"></textarea></div></div><div class="formactions"><button type="button" class="btn secondary hidden" id="cancelAircraftEdit">Cancel edit</button><button class="btn" id="saveAircraft">Save aircraft</button></div></form></div>
 <div class="card" style="margin-top:15px"><div class="cardhead"><h3>Your aircraft</h3><span class="foot" id="aircraftCount">0 aircraft</span></div><div class="tablewrap"><table><thead><tr><th>Aircraft</th><th>Registration</th><th>Category</th><th>Engine</th><th>Serial no.</th><th>Year</th><th>Flights</th><th>Time</th><th>Actions</th></tr></thead><tbody id="aircraftRows"></tbody></table></div></div></section>
 <section id="regulatory" class="section"><div class="head"><div><div class="eyebrow">Compliance settings</div><h1>Regulatory Profile</h1><div class="sub">Choose the ruleset relevant to your pilot licence.</div></div></div><div class="notice">These preferences help organise your logbook. They do not certify the app or guarantee acceptance by an aviation authority.</div><div class="card" style="max-width:600px"><div class="field"><label for="regAuthority">Primary authority</label><select id="regAuthority"><option value="FAA">FAA · United States</option><option value="EASA">EASA · European Union</option><option value="UK_CAA">UK CAA · United Kingdom</option><option value="TRANSPORT_CANADA">Transport Canada</option><option value="ANAC_BRAZIL">ANAC · Brazil</option><option value="ICAO_OTHER">ICAO / Other national authority</option></select></div><div class="field"><label for="regRules">Ruleset reference</label><input id="regRules" value="14 CFR Part 61 / §61.51"></div><div class="field"><label for="regContext">Operating context</label><select id="regContext"><option>Private / General Aviation</option><option>Commercial operations</option><option>Flight instruction</option><option>Other</option></select></div><button class="btn" id="saveReg">Save preferences</button></div><div class="card" style="margin-top:14px"><h3>Custom role / credit options</h3><div class="field"><label for="customFunctions">Additional role options, comma separated</label><input id="customFunctions" placeholder="Authority-specific credit types"></div><small class="help">Ruleset version: <span id="regVersion">2026.1</span></small></div></section>
-<div class="footer">PILOT BOOK · UNIVERSAL DIGITAL PILOT LOGBOOK · PRIVATE CLOUD BETA<br>Not an authority-approved electronic logbook. Check entries before regulatory use.</div>
+<div class="footer">PILOT BOOK · UNIVERSAL DIGITAL PILOT LOGBOOK · FREE WEB EDITION<br>Not an authority-approved electronic logbook. Check entries before regulatory use.</div>
 </div><nav class="mobile-nav" aria-label="Main navigation"><button class="active" data-page="dashboard">▦<br>Home</button><button data-page="flights">☷<br>Flights</button><button data-page="newflight">＋<br>New flight</button><button data-page="analytics">◫<br>Analytics</button><button data-page="profile">♙<br>Profile</button><button data-page="aircraft">✈<br>Aircraft</button><button data-page="regulatory">◎<br>Rules</button></nav></main></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="./app.js"></script>
