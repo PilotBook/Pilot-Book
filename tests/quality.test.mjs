@@ -95,3 +95,9 @@ test('flight conflict review badge is an actionable control',()=>{
  assert.match(app,/data-conflict-review/);
  assert.match(app,/if\(review\)\{resolveConflicts\(\);return\}/);
 });
+
+test('offline aircraft update retry recognizes a write already committed by the server',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(app,/alreadyApplied=item\.operation==='aircraft_update'&&comparable\.every/);
+ assert.match(app,/if\(alreadyApplied\)\{await Offline\.removeQueue/);
+});
