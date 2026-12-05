@@ -7,7 +7,8 @@ This script creates two disposable test accounts and their regulatory profiles i
 - It requires an administrative secret key in a local environment variable.
 - Never commit the secret key, put it in source code, or paste it into ChatGPT.
 - Generated passwords are printed once to the terminal. Save them in a password manager.
-- The script creates users with confirmed email addresses and creates matching rows in `public.pilot_profiles`.
+- The script finds existing test users by email and resets their passwords; if a user does not exist, it creates it. It then upserts the matching row in `public.pilot_profiles`.
+- Every run generates and prints NEW passwords for BOTH test users. Running it again invalidates the previous test passwords.
 
 ## Run on Windows PowerShell
 
@@ -27,4 +28,4 @@ The script creates:
 - `pilot.faa.test@pilotbook.dev` — FAA profile
 - `pilot.easa.test@pilotbook.dev` — EASA profile
 
-Save both generated passwords securely. Do not run the script a second time unless you first intentionally remove/recreate the test users in the staging Auth dashboard.
+Save both generated passwords securely. You can run the script again to reset both passwords if needed; the previous passwords will stop working.
