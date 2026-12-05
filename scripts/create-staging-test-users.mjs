@@ -27,14 +27,14 @@ const pilots = [
   { email: 'pilot.easa.test@pilotbook.dev', authority: 'EASA', rules: 'Regulation (EU) No 1178/2011' },
 ];
 
-async function request(path, body) {
+async function request(path, body, prefer = 'return=minimal') {
   const response = await fetch(`${url}${path}`, {
     method: 'POST',
     headers: {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
       'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
+      Prefer: prefer,
     },
     body: JSON.stringify(body),
   });
@@ -62,7 +62,7 @@ for (const pilot of pilots) {
   const userId = created.id || created.user?.id;
   if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
 
-  await request('/rest/v1/pilot_profiles', {
+  await request('/rest/v1/pilot_profiles?on_conflict=user_id', {
     user_id: userId,
     primary_authority: pilot.authority,
     ruleset_reference: pilot.rules,
@@ -72,7 +72,7 @@ for (const pilot of pilots) {
       ruleset_reference: pilot.rules,
       staging_test_account: true,
     },
-  });
+  }, 'resolution=merge-duplicates,return=minimal');
 
   console.log(`\nCreated ${pilot.authority} staging account`);
   console.log(`Email: ${pilot.email}`);
