@@ -6,6 +6,7 @@ A private digital flight logbook PWA for pilots. The app supports FAA, EASA, UK 
 
 - `index.html` — responsive app shell, navigation, accessible forms and report view.
 - `app.js` — Supabase authentication, per-user CRUD, flight mapping, reporting and offline queue coordination.
+- `config.js` — staging-only Supabase URL and publishable key. It is intentionally blank until a separate staging project is supplied.
 - `core.js` — testable time, timezone, authority profile, backup, merge and conflict helpers.
 - `offline-store.js` — IndexedDB cache and mutation queue partitioned by authenticated user ID. Flight mutations never use localStorage.
 - `i18n.js` — EN / PT / ES language selection and UI translations.
@@ -17,7 +18,7 @@ The existing flight fields remain readable through the legacy `extra_data` mappi
 
 ## Supabase setup
 
-1. Configure the Supabase project URL and publishable client key for the target environment. Only a publishable key belongs in browser code; never commit a service-role key.
+1. Create a separate free-tier Supabase staging project. Put its Project URL and publishable key in `config.js` on this staging branch. The staging app has deliberately been disconnected from the production Supabase project. Never put a service-role key in browser code.
 2. In a disposable local or staging Supabase project, inspect the existing `public.flights` schema and policies.
 3. Review and apply `supabase/migrations/202612050001_global_logbook_offline.sql` to that non-production project only. It adds columns and supporting tables. The `pilot_profiles` section is additive and preserves existing rows; it does not drop or recreate the table.
 4. Review and apply `supabase/migrations/202612050002_pilot_access_codes.sql` to the same staging project. It creates private entitlement, access-code and administrator tables plus guarded RPC functions. The default trial is 30 days and is configurable in `pilot_access_settings` before first use.
@@ -30,7 +31,7 @@ The existing flight fields remain readable through the legacy `extra_data` mappi
 - Lifetime codes are generated only by an authenticated user listed in `pilot_book_admins`. `pilot_book_generate_lifetime_codes(50, 'Pilot Book launch')` returns each plaintext code once; only SHA-256 hashes are stored. Save the returned list securely because the plaintext cannot be recovered later.
 - A pilot redeems a code while signed in through `pilot_book_redeem_lifetime_code(code)`. The database locks the code row and marks it redeemed atomically, preventing concurrent or repeat redemption.
 - To bootstrap the first staging administrator, register that account, then run the commented `INSERT ... SELECT` statement in the migration after replacing the email placeholder. Never expose an admin/service-role secret in browser code.
-- The database foundation is in place on the staging branch. The frontend entitlement gate, redemption screen and admin UI must be integrated and tested before any pilot is invited. No codes have been generated and no migration has been applied to the connected production project.
+- The database foundation is in place on the staging branch. The frontend entitlement gate, redemption screen and admin UI must be integrated and tested before any pilot is invited. No codes have been generated and no migration has been applied to the connected production project. The staging app will not authenticate until a separate staging Supabase URL and publishable key are configured in `config.js`.
 
 The migration creates `pilot_profiles`, `flight_audit`, and `flight_signoffs`; profile and sign-off tables have own-user policies. The flight owner guard is restrictive (`auth.uid() = user_id`), so it intersects the existing permissive policies instead of widening them.
 
