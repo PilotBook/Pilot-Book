@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Create disposable FAA/EASA test users in the isolated Pilot Book staging project.
+ * Create or reset disposable FAA/EASA test users in the isolated Pilot Book staging project.
  *
  * Required environment:
  *   SUPABASE_URL=https://osotssamisglowbcwfaj.supabase.co
  *   SUPABASE_SERVICE_ROLE_KEY=<staging service_role/secret key>
  *
+ * This script resets BOTH test passwords on every run and prints them once.
  * Never commit the service-role key or paste it into ChatGPT.
  * Run locally: node scripts/create-staging-test-users.mjs
  */
@@ -27,16 +28,17 @@ const pilots = [
   { email: 'pilot.easa.test@pilotbook.dev', authority: 'EASA', rules: 'Regulation (EU) No 1178/2011' },
 ];
 
-async function request(path, body, prefer = 'return=minimal') {
+async function request(method, path, body, prefer) {
+  const headers = {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+  };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (prefer) headers.Prefer = prefer;
   const response = await fetch(`${url}${path}`, {
-    method: 'POST',
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      'Content-Type': 'application/json',
-      Prefer: prefer,
-    },
-    body: JSON.stringify(body),
+    method,
+    headers,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const raw = await response.text();
   let data = {};
@@ -48,21 +50,37 @@ async function request(path, body, prefer = 'return=minimal') {
   return data;
 }
 
+const listing = await request('GET', '/auth/v1/admin/users?page=1&per_page=100');
+const existingUsers = listing.users || [];
+
 for (const pilot of pilots) {
   const password = randomBytes(24).toString('base64url');
-  const created = await request('/auth/v1/admin/users', {
-    email: pilot.email,
-    password,
-    email_confirm: true,
-    user_metadata: {
-      pilot_book_test_account: true,
-      primary_authority: pilot.authority,
-    },
-  });
-  const userId = created.id || created.user?.id;
-  if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
+  const existing = existingUsers.find(user => (user.email || '').toLowerCase() === pilot.email);
+  let userId;
 
-  await request('/rest/v1/pilot_profiles?on_conflict=user_id', {
+  if (existing?.id) {
+    await request('PUT', `/auth/v1/admin/users/${existing.id}`, { password });
+    userId = existing.id;
+  } else {
+    const created = await request('POST', '/auth/v1/admin/users', {
+      email: pilot.email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        pilot_book_test_account: true,
+        primary_authority: pilot.authority,
+      },
+    });
+    userId = created.id || created.user?.id;
+    if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
+  }
+
+  console.log(`\n${existing ? 'Reset' : 'Created'} ${pilot.authority} staging account`);
+  console.log(`Email: ${pilot.email}`);
+  console.log(`Password: ${password}`);
+  console.log('Save this password now; it will not be printed again.');
+
+  await request('POST', '/rest/v1/pilot_profiles?on_conflict=user_id', {
     user_id: userId,
     primary_authority: pilot.authority,
     ruleset_reference: pilot.rules,
@@ -73,11 +91,6 @@ for (const pilot of pilots) {
       staging_test_account: true,
     },
   }, 'resolution=merge-duplicates,return=minimal');
-
-  console.log(`\nCreated ${pilot.authority} staging account`);
-  console.log(`Email: ${pilot.email}`);
-  console.log(`Password: ${password}`);
-  console.log('Save this password now; it will not be printed again.');
 }
 
-console.log('\nBoth staging users and their regulatory profiles were created.');
+console.log('\nBoth staging users are ready. Both passwords were reset/generated in this run.');
