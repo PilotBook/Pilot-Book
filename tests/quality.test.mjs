@@ -118,3 +118,12 @@ test('retry comparison loads complete server profile and flight rows',()=>{
  assert.match(app,/async function getServerFlight\(id\)\{const \{data,error\}=await sb\.from\('flights'\)\.select\('\*'\)/);
  assert.match(app,/async function getServerProfile\(\)\{const \{data,error\}=await sb\.from\('pilot_profiles'\)\.select\('\*'\)/);
 });
+
+test('offline cached records require an explicit local access acknowledgement',()=>{
+ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.match(html,/id="offlineAccess"/);
+ assert.match(app,/async function loadOfflineIdentity\(\)[\s\S]*?offlineAccess/);
+ assert.match(app,/async function openOfflineCopy\(\)[\s\S]*?confirm\('Open the locally saved Pilot Book/);
+ assert.doesNotMatch(app,/async function loadOfflineIdentity\(\)[\s\S]*?currentUser=\{id,email:'',offlineOnly:true\}/);
+});
