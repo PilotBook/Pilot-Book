@@ -53,7 +53,7 @@ create table if not exists public.pilot_offer_codes (
   redeemed_by uuid references auth.users(id) on delete set null,
   redeemed_at timestamptz,
   created_at timestamptz not null default now(),
-  check ((status = 'redeemed') = (redeemed_by is not null and redeemed_at is not null))
+  check (status <> 'redeemed' or (redeemed_by is not null and redeemed_at is not null))
 );
 create index if not exists pilot_offer_codes_campaign_status_idx
   on public.pilot_offer_codes(campaign_id,status);
