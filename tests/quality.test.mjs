@@ -40,7 +40,7 @@ test('production reset migration is scoped to the explicitly approved pilot data
 test('app avoids caching authenticated Supabase API responses in service-worker cache',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/if\(!sameOrigin\)return/);
-  assert.match(sw,/pilot-book-staging-v1/);
+  assert.match(sw,/const CACHE='pilot-book-staging-v2'/);
   assert.match(sw,/pilot-book-staging-/);
 });
 
