@@ -37,6 +37,31 @@ main{min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--
 @media(max-width:850px){.top{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:10px 12px}.topright{gap:5px;max-width:100%;flex-wrap:wrap}.topright .btn{padding:7px 9px}.topright small,.topright .help{display:none}.topright select{min-height:44px}.content{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.mobile-nav{padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right));padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 @media(max-width:540px){.top{align-items:flex-start}.topright{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.topright>*{min-width:0}.topright .sync-pill{grid-column:span 2;justify-content:center;white-space:nowrap}.topright #emailLabel{display:none}.topright button,.topright select{width:100%;font-size:11px;padding-left:4px;padding-right:4px}.content{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.reg-grid{grid-template-columns:1fr}.mobile-nav button{font-size:clamp(7px,2.3vw,9px);overflow-wrap:anywhere}.mobile-nav button:focus-visible{outline-offset:-2px}.toolbar{gap:7px}.tablewrap{max-width:calc(100vw - 42px)}}
 @media print{body{background:#fff;font-size:10pt}.auth,.sidebar,.top,.mobile-nav,.toast,.head .btn,.formactions,.toolbar,.aircraft-actions,.btn{display:none!important}.app{display:block;min-height:0}.content{max-width:none;padding:0}.section{display:block!important;break-inside:avoid}.section .card{box-shadow:none;border:1px solid #bbb;break-inside:avoid}.notice{border:0;background:#fff}.tablewrap{overflow:visible}table{white-space:normal}th,td{font-size:8pt}.footer{margin-top:8mm}}
+
+/* iOS/mobile stability: keep the app shell inside the visual viewport */
+html{width:100%;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:0;min-height:100%;overflow-x:hidden;overscroll-behavior-x:none}
+.app,main,.content,.section,.page{min-width:0;max-width:100%}
+@supports(min-height:100svh){.app{min-height:100svh}}
+@supports(min-height:100dvh){.app{min-height:100dvh}}
+@media(max-width:850px){
+  .app{width:100%;grid-template-columns:minmax(0,1fr)}
+  main{width:100%;min-width:0;overflow-x:clip}
+  .top{width:100%;min-width:0}
+  .content{width:100%;min-width:0}
+  .card,.grid,.formgrid,.reg-grid{min-width:0}
+  .tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mobile-nav{width:100%;max-width:100%;box-sizing:border-box;touch-action:pan-x}
+}
+@media(max-width:540px){
+  .top{gap:7px}
+  .topright{min-width:0}
+  .topright>*{max-width:100%}
+  .content{overflow-x:clip}
+  .head,.head>div{min-width:0}
+  .field input,.field select,.field textarea,.search{max-width:100%;min-width:0}
+}
+
 </style>
 </head>
 <body>
