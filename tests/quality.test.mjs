@@ -39,8 +39,8 @@ test('regulatory migration is additive, user scoped and does not erase existing 
 test('app avoids caching authenticated Supabase API responses in service-worker cache',()=>{
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   assert.match(sw,/if\(!sameOrigin\)return/);
-  assert.match(sw,/pilot-book-free-beta-v5/);
-  assert.match(sw,/pilot-book-free-beta-/);
+  assert.match(sw,/pilot-book-staging-v1/);
+  assert.match(sw,/pilot-book-staging-/);
 });
 
 test('legacy flight record mapping and user scoping remain present',()=>{
