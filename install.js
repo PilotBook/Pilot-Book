@@ -9,7 +9,7 @@
     event.preventDefault();
     installPrompt = event;
     const button = document.getElementById('pilotBookInstall');
-    if (button) button.hidden = false;
+    document.querySelectorAll('#pilotBookInstall, #pilotBookInstallHeader').forEach(button => { button.hidden = false; });
   });
   function messageForPlatform() {
     const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
@@ -30,14 +30,13 @@
       window.setTimeout(() => toast.classList.remove('show'), 6500);
     } else window.alert(text);
   }
-  function addInstallButton() {
-    const target = document.querySelector('.topright');
-    if (!target || document.getElementById('pilotBookInstall')) return;
+  function addInstallButton(target, id, label) {
+    if (!target || document.getElementById(id)) return;
     const button = document.createElement('button');
-    button.id = 'pilotBookInstall';
+    button.id = id;
     button.type = 'button';
     button.className = 'btn secondary';
-    button.textContent = 'Install app';
+    button.textContent = label;
     button.setAttribute('aria-label', 'Install Pilot Book on this device');
     button.hidden = isInstalled() || (!isIOS() && !installPrompt);
     button.addEventListener('click', async () => {
@@ -46,17 +45,20 @@
         installPrompt.prompt();
         const choice = await installPrompt.userChoice;
         installPrompt = null;
-        button.hidden = true;
+        document.querySelectorAll('#pilotBookInstall, #pilotBookInstallHeader').forEach(el => { el.hidden = true; });
         if (choice?.outcome === 'accepted') showMessage('Pilot Book installation started.');
       } else showMessage(messageForPlatform());
     });
-    target.insertBefore(button, target.firstChild);
+    target.appendChild(button);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addInstallButton, { once: true });
-  else addInstallButton();
+  function mountInstallButtons() {
+    addInstallButton(document.querySelector('.authbox'), 'pilotBookInstall', 'Install Pilot Book');
+    addInstallButton(document.querySelector('.topright'), 'pilotBookInstallHeader', 'Install');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountInstallButtons, { once: true });
+  else mountInstallButtons();
   window.addEventListener('appinstalled', () => {
-    const button = document.getElementById('pilotBookInstall');
-    if (button) button.hidden = true;
+    document.querySelectorAll('#pilotBookInstall, #pilotBookInstallHeader').forEach(button => { button.hidden = true; });
     showMessage('Pilot Book is installed on this device.');
   });
 })();
