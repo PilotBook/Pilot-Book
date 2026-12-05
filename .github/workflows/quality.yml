@@ -1,7 +1,7 @@
 name: Quality checks
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, 'feature/**', 'staging/mobile-preview']
   pull_request:
     branches: [main]
   workflow_dispatch:
