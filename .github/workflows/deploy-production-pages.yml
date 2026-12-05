@@ -1,6 +1,8 @@
 name: Deploy Pilot Book production
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
