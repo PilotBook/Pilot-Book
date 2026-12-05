@@ -1,22 +1,33 @@
 {
-  "name": "Pilot Book \u2014 Universal Digital Pilot Logbook",
+  "name": "Pilot Book — Universal Digital Pilot Logbook",
   "short_name": "Pilot Book",
-  "description": "Private, offline-ready digital pilot logbook with global regulatory profiles.",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "description": "Your flight. Your history. A universal digital flight logbook for pilots.",
+  "lang": "en",
+  "dir": "ltr",
   "background_color": "#f4f7fb",
   "theme_color": "#0b1728",
   "orientation": "any",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
