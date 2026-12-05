@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'org.mypilotbook.app',
   appName: 'PILOT BOOK',
-  webDir: '.',
+  webDir: 'native-web',
   bundledWebRuntime: false,
   backgroundColor: '#f4f7fb',
   ios: {
