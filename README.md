@@ -9,7 +9,7 @@ A private digital flight logbook PWA for pilots. The app supports FAA, EASA, UK 
 - `core.js` — testable time, timezone, authority profile, backup, merge and conflict helpers.
 - `offline-store.js` — IndexedDB cache and mutation queue partitioned by authenticated user ID. Flight mutations never use localStorage.
 - `i18n.js` — EN / PT / ES language selection and UI translations.
-- `sw.js` — versioned shell cache (`v5`) and network-first same-origin static resources. Supabase API responses are cross-origin and are never cached.
+- `sw.js` — versioned staging shell cache and network-first same-origin static resources. Supabase API responses are cross-origin and are never cached.
 - `supabase/migrations/` — additive SQL authored for review. **No migration is run against production by this branch.**
 
 The existing flight fields remain readable through the legacy `extra_data` mapping. Regulatory additions are stored in dedicated columns plus `regulatory_data` JSON, while original flight and aircraft snapshots remain unchanged. The aircraft table remains independent: changing an aircraft record never rewrites historical flight registrations.
@@ -34,10 +34,10 @@ Calculated totals come from saved records. Imported starting totals remain a sep
 
 ## Offline and sync behavior
 
-- Sign in once while online. The Supabase client keeps the session using its existing browser session storage; an offline session is available only while that browser session remains valid.
-- After a successful load, flights and aircraft are cached in IndexedDB under the signed-in user ID. Queued create, update and delete operations carry stable UUIDs and are replayed in order.
+- Sign in while online to load and cache the account's records. If the app is opened offline later, the user must explicitly choose **Open offline copy on this device** and acknowledge that this is a local-device copy, not a fresh online authentication. Reconnection requires a valid Supabase session to sync.
+- After a successful load, flights and aircraft are cached in IndexedDB under the account user ID. Queued create, update and delete operations carry stable idempotency keys and are replayed in order. Offline profile and flight updates recognise writes already committed by the server after a lost response.
 - Flight creates use `(user_id, client_uuid)` upsert idempotency. Updates and deletes compare the latest `updated_at` to the version the pilot edited. A newer server revision becomes an explicit conflict and is not overwritten automatically.
-- The Sync control offers a deliberate choice: keep the server record or replace the rechecked server revision with the queued copy. If the device is shared, sign out; cached rows remain partitioned by account and are not cleared so they can sync on the next sign-in.
+- The Sync control offers a deliberate choice: keep the server record or replace the rechecked server revision with the queued copy. If the device is shared, sign out; cached rows remain partitioned by account and are not cleared so they can sync on the next sign-in. Offline IndexedDB data is not encrypted at rest; anyone with access to the same browser profile or device may be able to inspect it. Do not use offline mode on shared or unmanaged devices.
 - Only same-origin app assets are cached by the service worker. It never caches authenticated Supabase responses. Cache upgrades remove only older `pilot-book-free-beta-*` Cache Storage entries; IndexedDB records and authentication storage remain untouched.
 
 Offline use is subject to browser storage quotas, private-browsing behavior, account session expiry and device availability. An offline-created entry is local until the Sync state confirms upload. Export backups regularly, especially before changing devices or clearing browser data.
