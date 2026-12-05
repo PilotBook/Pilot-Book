@@ -82,6 +82,31 @@ create trigger pilot_book_start_trial_after_signup
   after insert on auth.users
   for each row execute function public.pilot_book_start_trial();
 
+create or replace function public.pilot_book_ensure_trial()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+  v_trial public.pilot_entitlements%rowtype;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  insert into public.pilot_entitlements(user_id,plan_code,source,status,starts_at,ends_at,metadata)
+  values (v_user_id,'pro','trial','active',now(),now()+interval '30 days',
+          jsonb_build_object('trial_version',1))
+  on conflict (user_id) where source = 'trial' do nothing;
+  select * into v_trial from public.pilot_entitlements
+    where user_id = v_user_id and source = 'trial';
+  return jsonb_build_object('plan_code',v_trial.plan_code,'starts_at',v_trial.starts_at,'ends_at',v_trial.ends_at);
+end;
+$;
+revoke all on function public.pilot_book_ensure_trial() from public, anon;
+grant execute on function public.pilot_book_ensure_trial() to authenticated;
+
 create or replace function public.pilot_book_redeem_offer_code(p_code text)
 returns jsonb
 language plpgsql
