@@ -1,4 +1,4 @@
-const CACHE='pilot-book-web-v2';
+const CACHE='pilot-book-web-v3';
 const CACHE_PREFIX='pilot-book-web-';
 const ASSETS=['./','./index.html','./install.js','./app.js','./core.js','./offline-store.js','./i18n.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
