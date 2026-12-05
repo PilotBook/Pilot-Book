@@ -35,7 +35,7 @@ test('offer codes are stored as hashes and redeemed atomically once',()=>{
   assert.match(migration,/extensions\.digest\(convert_to\(upper\(btrim\(p_code\)\)/);
   assert.match(migration,/where code_hash = v_hash for update/);
   assert.match(migration,/status='redeemed', redeemed_by=v_user_id, redeemed_at=now\(\)/);
-  assert.match(migration,/status = 'available'/);
+  assert.match(migration,/status='available'/);
   assert.match(migration,/restricted_email/);
   assert.match(migration,/revoke all on public\.pilot_offer_campaigns, public\.pilot_offer_codes from anon, authenticated/);
 });
