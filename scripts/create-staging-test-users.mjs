@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/**
+ * Create disposable FAA/EASA test users in the isolated Pilot Book staging project.
+ *
+ * Required environment:
+ *   SUPABASE_URL=https://osotssamisglowbcwfaj.supabase.co
+ *   SUPABASE_SERVICE_ROLE_KEY=<staging service_role/secret key>
+ *
+ * Never commit the service-role key or paste it into ChatGPT.
+ * Run locally: node scripts/create-staging-test-users.mjs
+ */
+import { randomBytes } from 'node:crypto';
+
+const EXPECTED_URL = 'https://osotssamisglowbcwfaj.supabase.co';
+const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+if (url !== EXPECTED_URL) {
+  throw new Error(`Refusing to run: SUPABASE_URL must be exactly ${EXPECTED_URL}`);
+}
+if (!serviceKey) {
+  throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY. Set it locally; never commit or share it.');
+}
+
+const pilots = [
+  { email: 'pilot.faa.test@pilotbook.dev', authority: 'FAA', rules: '14 CFR Part 61 / §61.51' },
+  { email: 'pilot.easa.test@pilotbook.dev', authority: 'EASA', rules: 'Regulation (EU) No 1178/2011' },
+];
+
+async function request(path, body) {
+  const response = await fetch(`${url}${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify(body),
+  });
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch {}
+  if (!response.ok) {
+    const message = data.msg || data.message || data.error_description || data.error || raw || response.statusText;
+    throw new Error(`${path} failed (${response.status}): ${message}`);
+  }
+  return data;
+}
+
+for (const pilot of pilots) {
+  const password = randomBytes(24).toString('base64url');
+  const created = await request('/auth/v1/admin/users', {
+    email: pilot.email,
+    password,
+    email_confirm: true,
+    user_metadata: {
+      pilot_book_test_account: true,
+      primary_authority: pilot.authority,
+    },
+  });
+  const userId = created.id || created.user?.id;
+  if (!userId) throw new Error(`Auth user created for ${pilot.email}, but no user ID was returned.`);
+
+  await request('/rest/v1/pilot_profiles', {
+    user_id: userId,
+    primary_authority: pilot.authority,
+    ruleset_reference: pilot.rules,
+    ruleset_version: '2026.1',
+    regulatory_preferences: {
+      authority: pilot.authority,
+      ruleset_reference: pilot.rules,
+      staging_test_account: true,
+    },
+  });
+
+  console.log(`\nCreated ${pilot.authority} staging account`);
+  console.log(`Email: ${pilot.email}`);
+  console.log(`Password: ${password}`);
+  console.log('Save this password now; it will not be printed again.');
+}
+
+console.log('\nBoth staging users and their regulatory profiles were created.');
