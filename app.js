@@ -1,6 +1,6 @@
 'use strict';
-const SUPABASE_URL='https://osotssamisglowbcwfaj.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_kCCsaem-S0VDzxHmoKuIUg_BjRjyVGY';
+const SUPABASE_URL='https://fyfvyqhdteetejrlyufn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_EsWebFByDwgFpbYk4KXAoQ_Vbm2ttOC';
 let sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)||null,sdkLoading=null;
 const $=id=>document.getElementById(id),Core=window.PilotBookCore,Offline=window.PilotBookOffline;
 let currentUser=null,flights=[],aircraftRecords=[],editingId=null,editingAircraftId=null,profile={},regulatorySettings={},startingTotals={},profileUpdatedAt=null;
