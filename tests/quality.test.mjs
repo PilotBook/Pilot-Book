@@ -123,9 +123,11 @@ test('offline cached records require an explicit local access acknowledgement',(
  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  assert.match(html,/id="offlineAccess"/);
- const offer=app.match(/async function loadOfflineIdentity\(\)\{([^}]*)\}/);
- assert.ok(offer);
- assert.match(offer[1],/offlineAccess/);
- assert.doesNotMatch(offer[1],/currentUser=/);
+ const start=app.indexOf('async function loadOfflineIdentity()');
+ const end=app.indexOf('async function openOfflineCopy()',start);
+ assert.ok(start>=0&&end>start);
+ const offer=app.slice(start,end);
+ assert.match(offer,/offlineAccess/);
+ assert.doesNotMatch(offer,/currentUser=/);
  assert.match(app,/async function openOfflineCopy\(\)[\s\S]*?confirm\('Open the locally saved Pilot Book/);
 });
